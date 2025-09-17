@@ -1,0 +1,2613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Role Management System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #3b82f6;
+            --primary-hover: #2563eb;
+            --secondary-color: #10b981;
+            --danger-color: #ef4444;
+            --warning-color: #f59e0b;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --border-color: #e2e8f0;
+            --sidebar-bg: #1e293b;
+            --sidebar-text: #94a3b8;
+            --sidebar-active: var(--primary-color);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        /* Login Page Styles */
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+        }
+
+        .login-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 48px 40px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .logo h1 {
+            color: var(--primary-color);
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-wrapper i {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 16px 12px 48px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .form-input.error {
+            border-color: var(--danger-color);
+        }
+
+        .error-message {
+            color: var(--danger-color);
+            font-size: 12px;
+            margin-top: 4px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+            width: 100%;
+            justify-content: center;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background-color: transparent;
+            color: var(--primary-color);
+            border: 2px solid var(--primary-color);
+        }
+
+        .btn-danger {
+            background-color: var(--danger-color);
+            color: white;
+        }
+
+        .forgot-password {
+            text-align: center;
+            margin-top: 16px;
+        }
+
+        .forgot-password a {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        /* Dashboard Layout */
+        .dashboard-container {
+            display: none;
+            min-height: 100vh;
+        }
+
+        .dashboard-container.active {
+            display: flex;
+        }
+
+        .sidebar {
+            width: 280px;
+            background-color: var(--sidebar-bg);
+            padding: 24px 0;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar.collapsed {
+            width: 80px;
+        }
+
+        .sidebar-header {
+            padding: 0 24px 24px;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+        }
+
+        .sidebar-header h2 {
+            color: white;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .sidebar-toggle {
+            background: none;
+            border: none;
+            color: var(--sidebar-text);
+            font-size: 18px;
+            cursor: pointer;
+            float: right;
+        }
+
+        .sidebar-nav {
+            padding: 24px 0;
+        }
+
+        .nav-item {
+            margin-bottom: 8px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 12px 24px;
+            color: var(--sidebar-text);
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .nav-link:hover {
+            background-color: rgba(59, 130, 246, 0.1);
+            color: white;
+        }
+
+        .nav-link.active {
+            background-color: var(--sidebar-active);
+            color: white;
+            border-right: 3px solid white;
+        }
+
+        .nav-link i {
+            margin-right: 12px;
+            width: 20px;
+            text-align: center;
+        }
+
+        .main-content {
+            margin-left: 280px;
+            flex: 1;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar.collapsed + .main-content {
+            margin-left: 80px;
+        }
+
+        .top-bar {
+            background: var(--card-bg);
+            padding: 16px 32px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: between;
+            align-items: center;
+        }
+
+        .page-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .profile-dropdown {
+            position: relative;
+        }
+
+        .profile-btn {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 8px 12px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .profile-btn:hover {
+            background-color: var(--bg-color);
+        }
+
+        .profile-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 500;
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            min-width: 180px;
+            display: none;
+            z-index: 1000;
+        }
+
+        .dropdown-menu.show {
+            display: block;
+        }
+
+        .dropdown-item {
+            padding: 12px 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .dropdown-item:hover {
+            background-color: var(--bg-color);
+        }
+
+        .content-area {
+            padding: 32px;
+        }
+
+        /* KPI Cards */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .kpi-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border-color);
+        }
+
+        .kpi-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .kpi-title {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .kpi-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: white;
+        }
+
+        .kpi-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .kpi-change {
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .kpi-change.positive {
+            color: var(--secondary-color);
+        }
+
+        .kpi-change.negative {
+            color: var(--danger-color);
+        }
+
+        /* Charts Section */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .chart-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border-color);
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .chart-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .chart-placeholder {
+            height: 300px;
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 500;
+        }
+
+        /* Tables */
+        .table-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border-color);
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .table-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .search-bar {
+            display: flex;
+            align-items: center;
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 8px 12px;
+            max-width: 300px;
+        }
+
+        .search-bar input {
+            background: none;
+            border: none;
+            outline: none;
+            flex: 1;
+            padding: 4px 8px;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .data-table th {
+            background: var(--bg-color);
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .data-table tbody tr:hover {
+            background-color: var(--bg-color);
+        }
+
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-active {
+            background-color: rgba(16, 185, 129, 0.1);
+            color: var(--secondary-color);
+        }
+
+        .status-inactive {
+            background-color: rgba(239, 68, 68, 0.1);
+            color: var(--danger-color);
+        }
+
+        .status-pending {
+            background-color: rgba(245, 158, 11, 0.1);
+            color: var(--warning-color);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        .btn-icon {
+            width: 32px;
+            height: 32px;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Floating Action Button */
+        .fab {
+            position: fixed;
+            bottom: 32px;
+            right: 32px;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .fab:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 32px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+
+        .modal-overlay.show .modal {
+            transform: scale(1);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-secondary);
+        }
+
+        .modal-body {
+            margin-bottom: 24px;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 16px 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            z-index: 1001;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast.success {
+            border-left: 4px solid var(--secondary-color);
+        }
+
+        .toast.error {
+            border-left: 4px solid var(--danger-color);
+        }
+
+        /* Role Selection */
+        .role-selector {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 32px;
+            text-align: center;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .role-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 24px;
+            margin-top: 32px;
+        }
+
+        .role-card {
+            background: var(--bg-color);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            padding: 24px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .role-card:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+
+        .role-card i {
+            font-size: 48px;
+            color: var(--primary-color);
+            margin-bottom: 16px;
+        }
+
+        .role-card h3 {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .role-card p {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                transform: translateX(-100%);
+                z-index: 1000;
+            }
+
+            .sidebar.show {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .mobile-menu-btn {
+                display: block;
+                background: none;
+                border: none;
+                font-size: 24px;
+                cursor: pointer;
+                color: var(--text-primary);
+            }
+
+            .top-bar {
+                padding: 16px 20px;
+            }
+
+            .content-area {
+                padding: 20px;
+            }
+
+            .kpi-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .fab {
+                bottom: 20px;
+                right: 20px;
+            }
+
+            .login-card {
+                padding: 32px 24px;
+                margin: 0 16px;
+            }
+        }
+
+        .mobile-menu-btn {
+            display: none;
+        }
+
+        /* Animation */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        /* Hidden class */
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Page -->
+    <div id="loginPage" class="login-container">
+        <div class="login-card fade-in">
+            <div class="logo">
+                <h1><i class="fas fa-shield-alt"></i> SecureAdmin</h1>
+            </div>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-envelope"></i>
+                        <input type="email" id="email" class="form-input" placeholder="Enter your email" required>
+                    </div>
+                    <div class="error-message" id="emailError"></div>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" id="password" class="form-input" placeholder="Enter your password" required>
+                    </div>
+                    <div class="error-message" id="passwordError"></div>
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-sign-in-alt"></i>
+                    Sign In
+                </button>
+                <div class="forgot-password">
+                    <a href="#" onclick="showForgotPassword()">Forgot Password?</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Role Selection Page -->
+    <div id="roleSelectionPage" class="login-container hidden">
+        <div class="role-selector fade-in">
+            <h2>Select Your Role</h2>
+            <p style="margin-top: 8px; color: var(--text-secondary);">Choose your dashboard to continue</p>
+            <div class="role-grid">
+                <div class="role-card" onclick="selectRole('superadmin')">
+                    <i class="fas fa-crown"></i>
+                    <h3>Super Admin</h3>
+                    <p>Full system control</p>
+                </div>
+                <div class="role-card" onclick="selectRole('admin')">
+                    <i class="fas fa-user-tie"></i>
+                    <h3>Admin</h3>
+                    <p>Manage agents & customers</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Super Admin Dashboard -->
+    <div id="superadminDashboard" class="dashboard-container">
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h2 id="sidebarTitle">Super Admin</h2>
+                <button class="sidebar-toggle" onclick="toggleSidebar()">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-item">
+                    <a href="#" class="nav-link active" onclick="showSection(event, 'dashboard')">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="#" class="nav-link" onclick="showSection(event, 'admins')">
+                        <i class="fas fa-users-cog"></i>
+                        <span>Admins</span>
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="#" class="nav-link" onclick="showSection(event, 'agents')">
+                        <i class="fas fa-user-friends"></i>
+                        <span>Agents</span>
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="#" class="nav-link" onclick="showSection(event, 'reports')">
+                        <i class="fas fa-chart-bar"></i>
+                        <span>Reports</span>
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="#" class="nav-link" onclick="showSection(event, 'settings')">
+                        <i class="fas fa-cog"></i>
+                        <span>Settings</span>
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="#" class="nav-link" onclick="showSection(event, 'audit')">
+                        <i class="fas fa-clipboard-list"></i>
+                        <span>Audit Logs</span>
+                    </a>
+                </div>
+            </nav>
+        </div>
+        
+        <div class="main-content">
+            <div class="top-bar">
+                <button class="mobile-menu-btn" onclick="toggleMobileSidebar()">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h1 class="page-title" id="pageTitle">Dashboard</h1>
+                <div class="profile-dropdown">
+                    <button class="profile-btn" onclick="toggleProfileDropdown()">
+                        <div class="profile-avatar">SA</div>
+                        <span>Super Admin</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                    <div class="dropdown-menu" id="profileDropdown">
+                        <div class="dropdown-item" onclick="changePassword()">
+                            <i class="fas fa-key"></i>
+                            Change Password
+                        </div>
+                        <div class="dropdown-item" onclick="logout()">
+                            <i class="fas fa-sign-out-alt"></i>
+                            Logout
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="content-area" id="contentArea">
+                <!-- Dashboard Content -->
+                <div id="dashboardContent">
+                    <div class="kpi-grid">
+                        <div class="kpi-card">
+                            <div class="kpi-header">
+                                <div class="kpi-title">Total Admins</div>
+                                <div class="kpi-icon" style="background: linear-gradient(45deg, #667eea, #764ba2);">
+                                    <i class="fas fa-users-cog"></i>
+                                </div>
+                            </div>
+                            <div class="kpi-value">24</div>
+                            <div class="kpi-change positive">
+                                <i class="fas fa-arrow-up"></i>
+                                +2 this month
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-header">
+                                <div class="kpi-title">Total Agents</div>
+                                <div class="kpi-icon" style="background: linear-gradient(45deg, #f093fb, #f5576c);">
+                                    <i class="fas fa-user-friends"></i>
+                                </div>
+                            </div>
+                            <div class="kpi-value">156</div>
+                            <div class="kpi-change positive">
+                                <i class="fas fa-arrow-up"></i>
+                                +12 this month
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-header">
+                                <div class="kpi-title">Total Customers</div>
+                                <div class="kpi-icon" style="background: linear-gradient(45deg, #43e97b, #38f9d7);">
+                                    <i class="fas fa-address-book"></i>
+                                </div>
+                            </div>
+                            <div class="kpi-value">1,284</div>
+                            <div class="kpi-change positive"><i class="fas fa-arrow-up"></i> +45 this month</div>
+                        </div>
+                    </div>
+                    
+                    <div class="charts-grid">
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <h3 class="chart-title">System Usage Overview</h3>
+                                <select class="btn btn-secondary">
+                                    <option>Last 30 days</option>
+                                    <option>Last 7 days</option>
+                                </select>
+                            </div>
+                            <div class="chart-placeholder">
+                                📊 Line Chart - Calls across all admins
+                            </div>
+                        </div>
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <h3 class="chart-title">Recent Activities</h3>
+                            </div>
+                            <div style="max-height: 300px; overflow-y: auto;">
+                                <div style="padding: 12px 0; border-bottom: 1px solid var(--border-color);">
+                                    <div style="display: flex; justify-content: between; align-items: center;">
+                                        <div>
+                                            <div style="font-weight: 500;">Admin John created new agent</div>
+                                            <div style="font-size: 12px; color: var(--text-secondary);">2 minutes ago</div>
+                                        </div>
+                                        <span class="status-badge status-active">Created</span>
+                                    </div>
+                                </div>
+                                <div style="padding: 12px 0; border-bottom: 1px solid var(--border-color);">
+                                    <div style="display: flex; justify-content: between; align-items: center;">
+                                        <div>
+                                            <div style="font-weight: 500;">System backup completed</div>
+                                            <div style="font-size: 12px; color: var(--text-secondary);">15 minutes ago</div>
+                                        </div>
+                                        <span class="status-badge status-active">Success</span>
+                                    </div>
+                                </div>
+                                <div style="padding: 12px 0; border-bottom: 1px solid var(--border-color);">
+                                    <div style="display: flex; justify-content: between; align-items: center;">
+                                        <div>
+                                            <div style="font-weight: 500;">Agent Sarah updated customer data</div>
+                                            <div style="font-size: 12px; color: var(--text-secondary);">1 hour ago</div>
+                                        </div>
+                                        <span class="status-badge status-pending">Updated</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Admins Management Content -->
+                <div id="adminsContent" class="hidden">
+                    <div class="table-card">
+                        <div class="table-header">
+                            <h2 class="table-title">Admin Management</h2>
+                            <div style="display: flex; gap: 16px; align-items: center;">
+                                <div class="search-bar">
+                                    <i class="fas fa-search"></i>
+                                    <input type="text" placeholder="Search admins..." id="adminSearch">
+                                </div>
+                                <button class="btn btn-primary" onclick="showCreateAdminModal()">
+                                    <i class="fas fa-plus"></i>
+                                    Create Admin
+                                </button>
+                            </div>
+                        </div>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Admin Name</th>
+                                    <th>Email</th>
+                                    <th>Status</th>
+                                    <th>Onboarding</th>
+                                    <th>Created Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>
+                                        <div style="display: flex; align-items: center; gap: 12px;">
+                                            <div class="profile-avatar" style="width: 32px; height: 32px; font-size: 12px;">JD</div>                                            
+                                            <a href="#" onclick="showSection(event, 'adminDetails', { adminName: 'John Doe' })" style="text-decoration: none; color: var(--text-primary); font-weight: 500;">John Doe</a>
+                                        </div>
+                                    </td>
+                                    <td>john.doe@company.com</td>
+                                    <td><span class="status-badge status-active">Completed</span></td>
+                                    <td><span class="status-badge status-active">Active</span></td>
+                                    <td>Mar 15, 2024</td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            <button class="btn btn-secondary btn-icon btn-sm" title="Edit">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button class="btn btn-secondary btn-icon btn-sm" title="View Details" onclick="showSection(event, 'adminDetails', { adminName: 'John Doe' })">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                            <button class="btn btn-danger btn-icon btn-sm" title="Delete">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div style="display: flex; align-items: center; gap: 12px;">
+                                            <div class="profile-avatar" style="width: 32px; height: 32px; font-size: 12px;">JS</div>
+                                            <a href="#" onclick="showSection(event, 'adminDetails', { adminName: 'Jane Smith' })" style="text-decoration: none; color: var(--text-primary); font-weight: 500;">Jane Smith</a>
+                                        </div>
+                                    </td>
+                                    <td>jane.smith@company.com</td>
+                                    <td><span class="status-badge status-pending">Pending</span></td>
+                                    <td><span class="status-badge status-inactive">Inactive</span></td>
+                                    <td>Mar 10, 2024</td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            <button class="btn btn-secondary btn-icon btn-sm" title="Edit">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button class="btn btn-secondary btn-icon btn-sm" title="View Details" onclick="showSection(event, 'adminDetails', { adminName: 'Jane Smith' })">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                            <button class="btn btn-danger btn-icon btn-sm" title="Delete">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="adminDetailsContent" class="hidden">
+                </div>
+
+                <!-- Agents Management Content -->
+                <div id="agentsContent" class="hidden">
+                    <div class="table-card">
+                        <div class="table-header">
+                            <h2 class="table-title">Agent Management</h2>
+                            <div style="display: flex; gap: 16px; align-items: center;">
+                                <div class="search-bar">
+                                    <i class="fas fa-search"></i>
+                                    <input type="text" placeholder="Search agents..." id="agentSearch">
+                                </div>
+                                <select class="btn btn-secondary">
+                                    <option>All Admins</option>
+                                    <option>John Doe</option>
+                                    <option>Jane Smith</option>
+                                </select>
+                            </div>
+                        </div>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Agent Name</th>
+                                    <th>Assigned Admin</th>
+                                    <th>Task</th>
+                                    <th>Status</th>
+                                    <th>Last Active</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>
+                                        <div style="display: flex; align-items: center; gap: 12px;">
+                                            <div class="profile-avatar" style="width: 32px; height: 32px; font-size: 12px;">MJ</div>
+                                            Mike Johnson
+                                        </div>
+                                    </td>
+                                    <td>John Doe</td>
+                                    <td>Customer Support</td>
+                                    <td><span class="status-badge status-active">Online</span></td>
+                                    <td>2 minutes ago</td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            <button class="btn btn-secondary btn-icon btn-sm" title="Edit">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button class="btn btn-secondary btn-icon btn-sm" title="View Details">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                            <button class="btn btn-danger btn-icon btn-sm" title="Suspend">
+                                                <i class="fas fa-pause"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Reports Content -->
+                <div id="reportsContent" class="hidden">
+                    <div style="display: grid; gap: 24px;">
+                        <div class="table-card">
+                            <div class="table-header">
+                                <h2 class="table-title">System Reports</h2>
+                                <div style="display: flex; gap: 12px;">
+                                    <select class="btn btn-secondary">
+                                        <option>Last 30 days</option>
+                                        <option>Last 7 days</option>
+                                    </select>
+                                    <button class="btn btn-primary">
+                                        <i class="fas fa-download"></i>
+                                        Export PDF
+                                    </button>
+                                </div>
+                            </div>
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px;">
+                                <div class="chart-placeholder">
+                                    📊 Admin Performance Chart
+                                </div>
+                                <div class="chart-placeholder">
+                                    📈 Agent Productivity Chart
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Settings Content -->
+                <div id="settingsContent" class="hidden">
+                    <div class="table-card">
+                        <div class="table-header">
+                            <h2 class="table-title">System Settings</h2>
+                        </div>
+                        <div style="display: grid; gap: 24px;">
+                            <div>
+                                <h3 style="margin-bottom: 16px;">Email Templates</h3>
+                                <div style="display: grid; gap: 16px;">
+                                    <div style="display: flex; justify-content: between; align-items: center; padding: 16px; background: var(--bg-color); border-radius: 8px;">
+                                        <div>
+                                            <div style="font-weight: 500;">Welcome Email</div>
+                                            <div style="font-size: 14px; color: var(--text-secondary);">Email sent to new users</div>
+                                        </div>
+                                        <button class="btn btn-secondary btn-sm">Edit</button>
+                                    </div>
+                                    <div style="display: flex; justify-content: between; align-items: center; padding: 16px; background: var(--bg-color); border-radius: 8px;">
+                                        <div>
+                                            <div style="font-weight: 500;">Password Reset</div>
+                                            <div style="font-size: 14px; color: var(--text-secondary);">Password recovery email</div>
+                                        </div>
+                                        <button class="btn btn-secondary btn-sm">Edit</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <h3 style="margin-bottom: 16px;">Notifications</h3>
+                                <div style="display: grid; gap: 16px;">
+                                    <div style="display: flex; justify-content: between; align-items: center;">
+                                        <div>
+                                            <div style="font-weight: 500;">Email Notifications</div>
+                                            <div style="font-size: 14px; color: var(--text-secondary);">Send email alerts for important events</div>
+                                        </div>
+                                        <label class="toggle">
+                                            <input type="checkbox" checked>
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Audit Logs Content -->
+                <div id="auditContent" class="hidden">
+                    <div class="table-card">
+                        <div class="table-header">
+                            <h2 class="table-title">Audit Logs</h2>
+                            <div style="display: flex; gap: 16px; align-items: center;">
+                                <div class="search-bar">
+                                    <i class="fas fa-search"></i>
+                                    <input type="text" placeholder="Search logs..." id="auditSearch">
+                                </div>
+                                <select class="btn btn-secondary">
+                                    <option>All Roles</option>
+                                    <option>Super Admin</option>
+                                    <option>Admin</option>
+                                    <option>Agent</option>
+                                </select>
+                            </div>
+                        </div>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Action</th>
+                                    <th>User</th>
+                                    <th>Role</th>
+                                    <th>Timestamp</th>
+                                    <th>IP Address</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Created new admin</td>
+                                    <td>Super Admin</td>
+                                    <td><span class="status-badge status-active">Super Admin</span></td>
+                                    <td>Mar 17, 2024 2:30 PM</td>
+                                    <td>192.168.1.100</td>
+                                </tr>
+                                <tr>
+                                    <td>Updated agent status</td>
+                                    <td>John Doe</td>
+                                    <td><span class="status-badge status-pending">Admin</span></td>
+                                    <td>Mar 17, 2024 1:45 PM</td>
+                                    <td>192.168.1.101</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Admin Modal -->
+    <div id="createAdminModal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title">Create New Admin</h2>
+                <button class="modal-close" onclick="closeModal('createAdminModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="createAdminForm">
+                    <div class="form-group">
+                        <label for="adminName">Full Name</label>
+                        <input type="text" id="adminName" class="form-input" placeholder="Enter full name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="adminEmail">Email Address</label>
+                        <input type="email" id="adminEmail" class="form-input" placeholder="Enter email address" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="adminRole">Role</label>
+                        <select id="adminRole" class="form-input" required>
+                            <option value="">Select role</option>
+                            <option value="admin">Admin</option>
+                            <option value="senior_admin">Senior Admin</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="adminStatus">Status</label>
+                        <select id="adminStatus" class="form-input" required>
+                            <option value="active">Active</option>
+                            <option value="inactive">Inactive</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('createAdminModal')">Cancel</button>
+                <button type="submit" class="btn btn-primary" onclick="createAdmin()">Create Admin</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Agent Modal -->
+    <div id="createAgentModal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title">Create New Agent for <span id="agentModalAdminName"></span></h2>
+                <button class="modal-close" onclick="closeModal('createAgentModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="createAgentForm">
+                    <div class="form-group">
+                        <label for="agentName">Agent Name</label>
+                        <input type="text" id="agentName" class="form-input" placeholder="Enter agent's full name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="agentTask">Primary Task</label>
+                        <input type="text" id="agentTask" class="form-input" placeholder="e.g., Customer Support, Sales" required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('createAgentModal')">Cancel</button>
+                <button type="submit" class="btn btn-primary" onclick="createAgent()">Create Agent</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div id="confirmationModal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title">Send Email with Temporary Password?</h2>
+                <button class="modal-close" onclick="closeModal('confirmationModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p>Do you want to send an email with a temporary password to the new admin?</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('confirmationModal')">No</button>
+                <button type="button" class="btn btn-primary" onclick="sendEmailConfirmation()">Yes, Send Email</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">
+        <i id="toastIcon" class="fas fa-check-circle"></i>
+        <span id="toastMessage">Success message</span>
+    </div>
+
+    <!-- Floating Action Button -->
+    <button class="fab" onclick="showCreateAdminModal()" id="fab">
+        <i class="fas fa-plus"></i>
+    </button>
+
+    <script>
+        // Global variables
+        let currentRole = '';
+        let currentSection = 'dashboard';
+        let isSidebarCollapsed = false;
+
+        // Login functionality
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            
+            // Clear previous errors
+            clearErrors();
+            
+            // Simple validation
+            if (!validateEmail(email)) {
+                showError('email', 'Please enter a valid email address');
+                return;
+            }
+            
+            if (password.length < 6) {
+                showError('password', 'Password must be at least 6 characters');
+                return;
+            }
+            
+            // Simulate login process
+            setTimeout(() => {
+                document.getElementById('loginPage').style.display = 'none';
+                document.getElementById('roleSelectionPage').classList.remove('hidden');
+            }, 1000);
+        });
+
+        function validateEmail(email) {
+            const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return re.test(email);
+        }
+
+        function showError(fieldId, message) {
+            const field = document.getElementById(fieldId);
+            const errorElement = document.getElementById(fieldId + 'Error');
+            
+            field.classList.add('error');
+            errorElement.textContent = message;
+        }
+
+        function clearErrors() {
+            const inputs = document.querySelectorAll('.form-input');
+            const errors = document.querySelectorAll('.error-message');
+            
+            inputs.forEach(input => input.classList.remove('error'));
+            errors.forEach(error => error.textContent = '');
+        }
+
+        function showForgotPassword() {
+            showToast('Password reset link sent to your email!', 'success');
+        }
+
+        // Role selection
+        function selectRole(role) {
+            currentRole = role;
+            document.getElementById('roleSelectionPage').style.display = 'none';
+            updateDashboardForRole(role);
+            document.getElementById('superadminDashboard').classList.add('active');
+        }
+
+        function updateDashboardForRole(role) {
+            const sidebarTitle = document.getElementById('sidebarTitle');
+            const sidebar = document.getElementById('sidebar');
+            if (role === 'admin') {
+                sidebarTitle.textContent = 'Admin';
+                updateAdminNavigation();
+                const dashboardContent = document.getElementById('dashboardContent');
+                dashboardContent.innerHTML = loadAdminDashboard();
+            }
+        }
+
+        function updateAdminNavigation() {
+            const nav = document.querySelector('.sidebar-nav');
+            nav.innerHTML = `
+                <div class="nav-item">
+                    <a href="#" class="nav-link active" onclick="showSection(event, 'dashboard')">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="#" class="nav-link" onclick="showSection(event, 'agents')">
+                        <i class="fas fa-user-friends"></i>
+                        <span>Agents</span>
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="#" class="nav-link" onclick="showSection(event, 'customers')">
+                        <i class="fas fa-address-book"></i>
+                        <span>Customers</span>
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="#" class="nav-link" onclick="showSection(event, 'calls')">
+                        <i class="fas fa-phone"></i>
+                        <span>Calls</span>
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="#" class="nav-link" onclick="showSection(event, 'reports')">
+                        <i class="fas fa-chart-bar"></i>
+                        <span>Reports</span>
+                    </a>
+                </div>
+            `;
+        }
+
+        // Navigation
+        function showSection(event, section, params = {}) {
+            if(event) event.preventDefault();
+
+            // Hide all content sections
+            const contentSections = document.querySelectorAll('[id$="Content"]');
+            contentSections.forEach(content => content.classList.add('hidden'));
+            
+            // Show selected section
+            let targetSection = document.getElementById(section + 'Content');
+            if (!targetSection) {
+                targetSection = createDynamicSection(section, params);
+            }
+
+            if (targetSection) {
+                targetSection.classList.remove('hidden');
+                if (section === 'adminDetails') updateAdminDetailsPage(params.adminName);
+            }
+            
+            // Update navigation
+            const navLinks = document.querySelectorAll('.nav-link');
+            navLinks.forEach(link => link.classList.remove('active'));
+            if (event && event.target && event.target.classList.contains('nav-link')) {
+                event.target.classList.add('active');
+            }
+            
+            // Update page title
+            const pageTitle = document.getElementById('pageTitle');
+            pageTitle.textContent = (section.charAt(0).toUpperCase() + section.slice(1)).replace('Details', ' Details');
+            
+            currentSection = section;
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('collapsed');
+            isSidebarCollapsed = !isSidebarCollapsed;
+        }
+
+        function toggleMobileSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('show');
+        }
+
+        function toggleProfileDropdown() {
+            const dropdown = document.getElementById('profileDropdown');
+            dropdown.classList.toggle('show');
+        }
+
+        // Modal functionality
+        function showCreateAdminModal() {
+            const modal = document.getElementById('createAdminModal');
+            modal.classList.add('show');
+        }
+
+        function showCreateAgentModal(adminName) {
+            document.getElementById('agentModalAdminName').textContent = adminName;
+            const modal = document.getElementById('createAgentModal');
+            modal.classList.add('show');
+        }
+
+        function createAgent() {
+            closeModal('createAgentModal');
+            showToast('New agent created successfully!', 'success');
+            document.getElementById('createAgentForm').reset();
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            modal.classList.remove('show');
+        }
+
+        function createAdmin() {
+            // Validate form
+            const name = document.getElementById('adminName').value;
+            const email = document.getElementById('adminEmail').value;
+            const role = document.getElementById('adminRole').value;
+            const status = document.getElementById('adminStatus').value;
+            
+            if (!name || !email || !role || !status) {
+                showToast('Please fill in all fields', 'error');
+                return;
+            }
+            
+            if (!validateEmail(email)) {
+                showToast('Please enter a valid email address', 'error');
+                return;
+            }
+            
+            closeModal('createAdminModal');
+            
+            // Show confirmation modal
+            const confirmModal = document.getElementById('confirmationModal');
+            confirmModal.classList.add('show');
+        }
+
+        function sendEmailConfirmation() {
+            closeModal('confirmationModal');
+            showToast('Admin created successfully! Welcome email sent.', 'success');
+            
+            // Clear form
+            document.getElementById('createAdminForm').reset();
+        }
+
+        // Toast notifications
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toastIcon');
+            const messageEl = document.getElementById('toastMessage');
+            
+            messageEl.textContent = message;
+            toast.className = `toast ${type}`;
+            
+            if (type === 'success') {
+                icon.className = 'fas fa-check-circle';
+            } else if (type === 'error') {
+                icon.className = 'fas fa-exclamation-circle';
+            }
+            
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Profile actions
+        function changePassword() {
+            showToast('Password change functionality would open here', 'success');
+        }
+
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                location.reload();
+            }
+        }
+
+        // Close dropdowns when clicking outside
+        document.addEventListener('click', function(event) {
+            const profileDropdown = document.getElementById('profileDropdown');
+            const profileBtn = document.querySelector('.profile-btn');
+            
+            if (profileBtn && !profileBtn.contains(event.target)) {
+                profileDropdown.classList.remove('show');
+            }
+        });
+
+        // Search functionality
+        function setupSearch() {
+            const searchInputs = document.querySelectorAll('[id$="Search"]');
+            searchInputs.forEach(input => {
+                input.addEventListener('input', function() {
+                    const searchTerm = this.value.toLowerCase();
+                    const table = this.closest('.table-card').querySelector('table');
+                    const rows = table.querySelectorAll('tbody tr');
+                    
+                    rows.forEach(row => {
+                        const text = row.textContent.toLowerCase();
+                        row.style.display = text.includes(searchTerm) ? '' : 'none';
+                    });
+                });
+            });
+        }
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            setupSearch();
+        });
+
+        // Responsive behavior
+        window.addEventListener('resize', function() {
+            if (window.innerWidth <= 768) {
+                const sidebar = document.getElementById('sidebar');
+                if (sidebar && !sidebar.classList.contains('collapsed')) {
+                    sidebar.classList.remove('show');
+                }
+            }
+        });
+    
+        function loadAdminDashboard() {
+            const adminContent = `
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <div class="kpi-title">Active Agents</div>
+                            <div class="kpi-icon" style="background: linear-gradient(45deg, #667eea, #764ba2);">
+                                <i class="fas fa-user-friends"></i>
+                            </div>
+                        </div>
+                        <div class="kpi-value">12</div>
+                        <div class="kpi-change positive">
+                            <i class="fas fa-arrow-up"></i>
+                            +2 this week
+                        </div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <div class="kpi-title">Ongoing Calls</div>
+                            <div class="kpi-icon" style="background: linear-gradient(45deg, #f093fb, #f5576c);">
+                                <i class="fas fa-phone"></i>
+                            </div>
+                        </div>
+                        <div class="kpi-value">8</div>
+                        <div class="kpi-change positive">
+                            <i class="fas fa-phone-alt"></i>
+                            Currently active
+                        </div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <div class="kpi-title">Scheduled Calls</div>
+                            <div class="kpi-icon" style="background: linear-gradient(45deg, #4facfe, #00f2fe);">
+                                <i class="fas fa-calendar"></i>
+                            </div>
+                        </div>
+                        <div class="kpi-value">24</div>
+                        <div class="kpi-change positive">
+                            <i class="fas fa-clock"></i>
+                            Today's schedule
+                        </div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <div class="kpi-title">Customer Count</div>
+                            <div class="kpi-icon" style="background: linear-gradient(45deg, #43e97b, #38f9d7);">
+                                <i class="fas fa-address-book"></i>
+                            </div>
+                        </div>
+                        <div class="kpi-value">186</div>
+                        <div class="kpi-change positive">
+                            <i class="fas fa-user-plus"></i>
+                            +8 new this week
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3 class="chart-title">Calls Per Day</h3>
+                            <select class="btn btn-secondary">
+                                <option>Last 7 days</option>
+                                <option>Last 30 days</option>
+                            </select>
+                        </div>
+                        <div class="chart-placeholder">
+                            📈 Line Graph - Daily call volume
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3 class="chart-title">Customer Interest Levels</h3>
+                        </div>
+                        <div class="chart-placeholder">
+                            🥧 Pie Chart - Interested/Not Interested/Callback
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="table-card">
+                    <div class="table-header">
+                        <h3 class="table-title">Agent Status</h3>
+                    </div>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px;">
+                        <div style="padding: 16px; background: var(--bg-color); border-radius: 8px; display: flex; justify-content: space-between; align-items: center;">
+                            <div style="display: flex; align-items: center; gap: 12px;">
+                                <div class="profile-avatar" style="width: 32px; height: 32px; font-size: 12px;">MJ</div>
+                                <div>
+                                    <div style="font-weight: 500;">Mike Johnson</div>
+                                    <div style="font-size: 12px; color: var(--text-secondary);">Customer Support</div>
+                                </div>
+                            </div>
+                            <span class="status-badge status-active">Online</span>
+                        </div>
+                        <div style="padding: 16px; background: var(--bg-color); border-radius: 8px; display: flex; justify-content: space-between; align-items: center;">
+                            <div style="display: flex; align-items: center; gap: 12px;">
+                                <div class="profile-avatar" style="width: 32px; height: 32px; font-size: 12px;">SB</div>
+                                <div>
+                                    <div style="font-weight: 500;">Sarah Brown</div>
+                                    <div style="font-size: 12px; color: var(--text-secondary);">Sales</div>
+                                </div>
+                            </div>
+                            <span class="status-badge status-pending">Busy</span>
+                        </div>
+                        <div style="padding: 16px; background: var(--bg-color); border-radius: 8px; display: flex; justify-content: space-between; align-items: center;">
+                            <div style="display: flex; align-items: center; gap: 12px;">
+                                <div class="profile-avatar" style="width: 32px; height: 32px; font-size: 12px;">DW</div>
+                                <div>
+                                    <div style="font-weight: 500;">David Wilson</div>
+                                    <div style="font-size: 12px; color: var(--text-secondary);">Technical Support</div>
+                                </div>
+                            </div>
+                            <span class="status-badge status-inactive">Offline</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+            return adminContent;
+        }
+
+        // Add agent-specific dashboard content
+        function loadAgentDashboard() {
+            const agentContent = `
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 24px; margin-bottom: 32px;">
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <div class="kpi-title">Today's Calls</div>
+                            <div class="kpi-icon" style="background: linear-gradient(45deg, #667eea, #764ba2);">
+                                <i class="fas fa-phone"></i>
+                            </div>
+                        </div>
+                        <div class="kpi-value">6</div>
+                        <div class="kpi-change positive">
+                            <i class="fas fa-check"></i>
+                            4 completed
+                        </div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <div class="kpi-title">Pending Calls</div>
+                            <div class="kpi-icon" style="background: linear-gradient(45deg, #f093fb, #f5576c);">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                        </div>
+                        <div class="kpi-value">3</div>
+                        <div class="kpi-change pending">
+                            <i class="fas fa-calendar"></i>
+                            Scheduled today
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="table-card" style="margin-bottom: 24px;">
+                    <div class="table-header">
+                        <h3 class="table-title">My Status</h3>
+                    </div>
+                    <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                        <button class="btn btn-primary" onclick="updateStatus('online')">
+                            <i class="fas fa-circle" style="color: #10b981;"></i>
+                            Online
+                        </button>
+                        <button class="btn btn-secondary" onclick="updateStatus('busy')">
+                            <i class="fas fa-circle" style="color: #f59e0b;"></i>
+                            Busy
+                        </button>
+                        <button class="btn btn-secondary" onclick="updateStatus('offline')">
+                            <i class="fas fa-circle" style="color: #ef4444;"></i>
+                            Offline
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="table-card">
+                    <div class="table-header">
+                        <h3 class="table-title">Upcoming Calls Timeline</h3>
+                    </div>
+                    <div style="padding: 20px 0;">
+                        <div style="border-left: 3px solid var(--primary-color); padding-left: 20px; margin-left: 12px;">
+                            <div style="margin-bottom: 24px;">
+                                <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 8px;">
+                                    <div style="width: 12px; height: 12px; background: var(--primary-color); border-radius: 50%; margin-left: -26px;"></div>
+                                    <strong>2:00 PM - John Smith</strong>
+                                    <span class="status-badge status-pending">Upcoming</span>
+                                </div>
+                                <p style="color: var(--text-secondary); margin-left: -14px;">Follow-up call for insurance quote</p>
+                            </div>
+                            <div style="margin-bottom: 24px;">
+                                <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 8px;">
+                                    <div style="width: 12px; height: 12px; background: var(--secondary-color); border-radius: 50%; margin-left: -26px;"></div>
+                                    <strong>3:30 PM - Mary Johnson</strong>
+                                    <span class="status-badge status-active">In Progress</span>
+                                </div>
+                                <p style="color: var(--text-secondary); margin-left: -14px;">New customer consultation</p>
+                            </div>
+                            <div>
+                                <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 8px;">
+                                    <div style="width: 12px; height: 12px; background: var(--text-secondary); border-radius: 50%; margin-left: -26px;"></div>
+                                    <strong>4:15 PM - Robert Davis</strong>
+                                    <span class="status-badge status-pending">Scheduled</span>
+                                </div>
+                                <p style="color: var(--text-secondary); margin-left: -14px;">Product demo and pricing discussion</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            return agentContent;
+        }
+
+        // Update status function for agents
+        function updateStatus(status) {
+            // Update all status buttons
+            const statusButtons = document.querySelectorAll('[onclick^="updateStatus"]');
+            statusButtons.forEach(btn => {
+                btn.className = 'btn btn-secondary';
+            });
+            
+            // Highlight selected status
+            event.target.className = 'btn btn-primary';
+            
+            // Show toast notification
+            const statusText = status.charAt(0).toUpperCase() + status.slice(1);
+            showToast(`Status updated to ${statusText}`, 'success');
+        }
+
+        function createDynamicSection(section, params) {
+            const contentArea = document.getElementById('contentArea');
+            let sectionContent = '';
+            
+            // Create content based on section and current role
+            if (section === 'adminDetails' && currentRole === 'superadmin') {
+                sectionContent = createAdminDetailsSection(params.adminName);
+            } else if (section === 'agents' && currentRole === 'admin') {
+                sectionContent = createAdminAgentsSection();
+            } else if (section === 'customers' && currentRole === 'admin') {
+                sectionContent = createCustomerManagementSection();
+            } else if (section === 'calls' && currentRole === 'admin') {
+                sectionContent = createCallsManagementSection();
+            }
+            
+            if (sectionContent) {
+                const sectionDiv = document.createElement('div');
+                sectionDiv.id = section + 'Content';
+                sectionDiv.innerHTML = sectionContent;
+                contentArea.appendChild(sectionDiv);
+                return sectionDiv;
+            }
+            
+            return null;
+        }
+
+        function updateAdminDetailsPage(adminName) {
+            const page = document.getElementById('adminDetailsContent');
+            if (page) {
+                page.innerHTML = createAdminDetailsSection(adminName);
+            }
+        }
+
+        function createAdminDetailsSection(adminName) {
+            return `
+                <div class="table-card">
+                    <div class="table-header">
+                        <h2 class="table-title">Admin Profile: ${adminName}</h2>
+                        <button class="btn btn-primary" onclick="showCreateAgentModal('${adminName}')">
+                            <i class="fas fa-plus"></i> Create Agent
+                        </button>
+                    </div>
+                    <div class="kpi-grid" style="grid-template-columns: repeat(3, 1fr);">
+                        <div class="kpi-card">
+                            <div class="kpi-title">Email</div>
+                            <div class="kpi-value" style="font-size: 16px;">${adminName.toLowerCase().replace(' ', '.')}@company.com</div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-title">Status</div>
+                            <div class="kpi-value" style="font-size: 16px;"><span class="status-badge status-active">Active</span></div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-title">Created Date</div>
+                            <div class="kpi-value" style="font-size: 16px;">Mar 15, 2024</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="table-card" style="margin-top: 24px;">
+                    <div class="table-header">
+                        <h2 class="table-title">Agents under ${adminName}</h2>
+                    </div>
+                    <table class="data-table">
+                        <thead>
+                            <tr><th>Agent Name</th><th>Task</th><th>Status</th><th>Actions</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Mike Johnson</td>
+                                <td>Customer Support</td>
+                                <td><span class="status-badge status-active">Online</span></td>
+                                <td><button class="btn btn-danger btn-sm btn-icon"><i class="fas fa-trash"></i></button></td>
+                            </tr>
+                            <tr>
+                                <td>Sarah Brown</td>
+                                <td>Sales</td>
+                                <td><span class="status-badge status-inactive">Offline</span></td>
+                                <td><button class="btn btn-danger btn-sm btn-icon"><i class="fas fa-trash"></i></button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        function createAdminAgentsSection() {
+            return `
+                <div class="table-card">
+                    <div class="table-header">
+                        <h2 class="table-title">My Agents</h2>
+                        <div class="search-bar">
+                            <i class="fas fa-search"></i>
+                            <input type="text" placeholder="Search agents..." id="myAgentsSearch">
+                        </div>
+                    </div>
+                    <table class="data-table">
+                        <thead>
+                            <tr><th>Agent Name</th><th>Task</th><th>Status</th><th>Actions</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><a href="#" onclick="showAgentDashboardView(event, 'Mike Johnson')">Mike Johnson</a></td>
+                                <td>Customer Support</td>
+                                <td><span class="status-badge status-active">Online</span></td>
+                                <td><button class="btn btn-secondary btn-sm" onclick="showAgentDashboardView(event, 'Mike Johnson')">View Dashboard</button></td>
+                            </tr>
+                            <tr>
+                                <td><a href="#" onclick="showAgentDashboardView(event, 'Sarah Brown')">Sarah Brown</a></td>
+                                <td>Sales</td>
+                                <td><span class="status-badge status-inactive">Offline</span></td>
+                                <td><button class="btn btn-secondary btn-sm" onclick="showAgentDashboardView(event, 'Sarah Brown')">View Dashboard</button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <!-- This div will hold the agent's dashboard view -->
+                <div id="agentDashboardView" class="hidden" style="margin-top: 24px;"></div>
+            `;
+        }
+
+
+        function createCustomerManagementSection() {
+            return `
+                <div class="table-card">
+                    <div class="table-header">
+                        <h2 class="table-title">Customer Management</h2>
+                        <div style="display: flex; gap: 16px; align-items: center;">
+                            <div class="search-bar">
+                                <i class="fas fa-search"></i>
+                                <input type="text" placeholder="Search customers..." id="customerSearch">
+                            </div>
+                            <select class="btn btn-secondary">
+                                <option>All Status</option>
+                                <option>Interested</option>
+                                <option>Not Interested</option>
+                                <option>Callback</option>
+                            </select>
+                        </div>
+                    </div>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Customer Name</th>
+                                <th>Phone</th>
+                                <th>Assigned Agent</th>
+                                <th>Status</th>
+                                <th>Last Contact</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>John Smith</td>
+                                <td>+1 (555) 123-4567</td>
+                                <td>Mike Johnson</td>
+                                <td><span class="status-badge status-active">Interested</span></td>
+                                <td>2 hours ago</td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <button class="btn btn-secondary btn-icon btn-sm" title="View Profile">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        <button class="btn btn-secondary btn-icon btn-sm" title="Reassign">
+                                            <i class="fas fa-exchange-alt"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Mary Johnson</td>
+                                <td>+1 (555) 234-5678</td>
+                                <td>Sarah Brown</td>
+                                <td><span class="status-badge status-pending">Callback</span></td>
+                                <td>1 day ago</td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <button class="btn btn-secondary btn-icon btn-sm" title="View Profile">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        <button class="btn btn-secondary btn-icon btn-sm" title="Reassign">
+                                            <i class="fas fa-exchange-alt"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        function createCallsManagementSection() {
+            return `
+                <div style="display: grid; gap: 24px;">
+                    <div class="table-card">
+                        <div class="table-header">
+                            <h3 class="table-title">Ongoing Calls</h3>
+                            <span class="status-badge status-active">Live</span>
+                        </div>
+                        <div style="display: grid; gap: 16px;">
+                            <div style="padding: 16px; background: var(--bg-color); border-radius: 8px; border-left: 4px solid var(--secondary-color);">
+                                <div style="display: flex; justify-content: between; align-items: center;">
+                                    <div>
+                                        <div style="font-weight: 500;">John Smith - Mike Johnson</div>
+                                        <div style="font-size: 14px; color: var(--text-secondary);">Started 15 minutes ago</div>
+                                    </div>
+                                    <div style="display: flex; gap: 8px;">
+                                        <button class="btn btn-secondary btn-sm">Listen</button>
+                                        <button class="btn btn-secondary btn-sm">Reassign</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="table-card">
+                        <div class="table-header">
+                            <h3 class="table-title">Upcoming Calls</h3>
+                        </div>
+                        <p>A table of upcoming calls would be displayed here.</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function showAgentDashboardView(event, agentName) {
+            if(event) event.preventDefault();
+            const view = document.getElementById('agentDashboardView');
+            view.innerHTML = createAgentDashboardView(agentName);
+            view.classList.remove('hidden');
+            view.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function createAgentDashboardView(agentName) {
+            return `
+                <div class="table-card">
+                    <div class="table-header">
+                        <h2 class="table-title">Agent Dashboard: ${agentName}</h2>
+                    </div>
+                    <p>This is the dashboard for ${agentName}.</p>
+                </div>
+            `;
+        }
+
+        function showAgentTab(event, tabId) {
+            const parent = event.target.closest('.table-card');
+            parent.querySelectorAll('.agent-tab-content').forEach(tab => tab.classList.add('hidden'));
+            parent.querySelector(`#${tabId}`).classList.remove('hidden');
+
+            parent.querySelectorAll('[onclick^="showAgentTab"]').forEach(btn => btn.classList.replace('btn-primary', 'btn-secondary'));
+            event.target.classList.replace('btn-secondary', 'btn-primary');
+        }
+
+        function updateAgentStatus(event, status) {
+            const parent = event.target.closest('.agent-tab-content');
+            parent.querySelectorAll('button').forEach(btn => btn.classList.replace('btn-primary', 'btn-secondary'));
+            event.target.classList.replace('btn-secondary', 'btn-primary');
+            showToast(`Agent status changed to ${status}.`, 'success');
+        }
+
+        // Mock functions for agent actions (would be real API calls)
+        function callCustomer(customerName) {
+            const activeCallArea = document.getElementById('activeCallArea');
+            const callStatus = document.getElementById('callStatus');
+            const callControls = document.getElementById('callControls');
+            
+            if (activeCallArea && callStatus && callControls) {
+                activeCallArea.innerHTML = `
+                    <div style="text-align: center; padding: 20px;">
+                        <div class="profile-avatar" style="width: 64px; height: 64px; font-size: 24px; margin: 0 auto 16px;">
+                            ${customerName.split(' ').map(n => n[0]).join('')}
+                        </div>
+                        <h3 style="margin-bottom: 8px; color: var(--text-primary);">${customerName}</h3>
+                        <div style="color: var(--text-secondary); margin-bottom: 16px;">Call in progress...</div>
+                        <div id="callTimer" style="font-size: 18px; font-weight: 600; color: var(--primary-color);">00:00</div>
+                    </div>
+                `;
+                
+                callStatus.textContent = 'In Call';
+                callStatus.className = 'status-badge status-active';
+                callControls.classList.remove('hidden');
+                
+                // Start call timer
+                startCallTimer();
+                
+                showToast(`Started call with ${customerName}`, 'success');
+            } else {
+                showToast(`Calling ${customerName}...`, 'success');
+            }
+        }
+
+        function startCall(customerName) {
+            callCustomer(customerName);
+        }
+
+        function endCall() {
+            const activeCallArea = document.getElementById('activeCallArea');
+            const callStatus = document.getElementById('callStatus');
+            const callControls = document.getElementById('callControls');
+            
+            if (activeCallArea && callStatus && callControls) {
+                activeCallArea.innerHTML = `
+                    <div style="text-align: center; padding: 20px;">
+                        <i class="fas fa-phone-slash" style="font-size: 48px; color: var(--text-secondary); margin-bottom: 16px;"></i>
+                        <div style="color: var(--text-secondary);">Call ended. Please update call outcome below.</div>
+                    </div>
+                `;
+                
+                callStatus.textContent = 'No Active Call';
+                callStatus.className = 'status-badge status-inactive';
+                callControls.classList.add('hidden');
+                
+                // Stop call timer
+                if (window.callTimerInterval) {
+                    clearInterval(window.callTimerInterval);
+                }
+                
+                showToast('Call ended. Please add notes and select outcome.', 'success');
+            }
+        }
+
+        function toggleMute() {
+            const muteBtn = event.currentTarget;
+            const icon = muteBtn.querySelector('i');
+            
+            if (icon.classList.contains('fa-microphone-slash')) {
+                icon.className = 'fas fa-microphone';
+                muteBtn.innerHTML = '<i class="fas fa-microphone"></i> Unmute';
+                showToast('Microphone unmuted', 'success');
+            } else {
+                icon.className = 'fas fa-microphone-slash';
+                muteBtn.innerHTML = '<i class="fas fa-microphone-slash"></i> Mute';
+                showToast('Microphone muted', 'success');
+            }
+        }
+
+        function startCallTimer() {
+            let seconds = 0;
+            const timerElement = document.getElementById('callTimer');
+            
+            window.callTimerInterval = setInterval(() => {
+                seconds++;
+                const minutes = Math.floor(seconds / 60);
+                const remainingSeconds = seconds % 60;
+                
+                if (timerElement) {
+                    timerElement.textContent = 
+                        `${minutes.toString().padStart(2, '0')}:${remainingSeconds.toString().padStart(2, '0')}`;
+                }
+            }, 1000);
+        }
+
+        function saveNotes() {
+            const notes = document.getElementById('callNotes').value;
+            if (notes.trim()) {
+                showToast('Call notes saved successfully', 'success');
+                document.getElementById('callNotes').value = '';
+            } else {
+                showToast('Please enter some notes before saving', 'error');
+            }
+        }
+
+        function startBreak() {
+            const breakTimer = document.getElementById('breakTimer');
+            const breakBtn = event.currentTarget;
+            
+            if (breakBtn.textContent.includes('Start Break')) {
+                // Start break
+                let breakSeconds = 0;
+                breakBtn.innerHTML = '<i class="fas fa-play"></i> End Break';
+                breakBtn.className = 'btn btn-danger';
+                
+                window.breakInterval = setInterval(() => {
+                    breakSeconds++;
+                    const minutes = Math.floor(breakSeconds / 60);
+                    const seconds = breakSeconds % 60;
+                    breakTimer.textContent = `Break time: ${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                }, 1000);
+                
+                showToast('Break started', 'success');
+            } else {
+                // End break
+                if (window.breakInterval) {
+                    clearInterval(window.breakInterval);
+                }
+                
+                breakBtn.innerHTML = '<i class="fas fa-pause"></i> Start Break';
+                breakBtn.className = 'btn btn-secondary';
+                breakTimer.textContent = 'No active break';
+                
+                showToast('Break ended', 'success');
+            }
+        }
+
+        // Enhanced form validation for create admin
+        function validateCreateAdminForm() {
+            const name = document.getElementById('adminName').value.trim();
+            const email = document.getElementById('adminEmail').value.trim();
+            const role = document.getElementById('adminRole').value;
+            const status = document.getElementById('adminStatus').value;
+            
+            let isValid = true;
+            const errors = [];
+            
+            if (!name) {
+                errors.push('Full name is required');
+                isValid = false;
+            }
+            
+            if (!email) {
+                errors.push('Email address is required');
+                isValid = false;
+            } else if (!validateEmail(email)) {
+                errors.push('Please enter a valid email address');
+                isValid = false;
+            }
+            
+            if (!role) {
+                errors.push('Please select a role');
+                isValid = false;
+            }
+            
+            if (!status) {
+                errors.push('Please select a status');
+                isValid = false;
+            }
+            
+            if (!isValid) {
+                showToast(errors.join(', '), 'error');
+            }
+            
+            return isValid;
+        }
+
+        // Enhanced create admin function
+        function createAdmin() {
+            if (!validateCreateAdminForm()) {
+                return;
+            }
+            
+            const name = document.getElementById('adminName').value.trim();
+            const email = document.getElementById('adminEmail').value.trim();
+            const role = document.getElementById('adminRole').value;
+            const status = document.getElementById('adminStatus').value;
+            
+            // Store admin data for confirmation
+            window.pendingAdmin = { name, email, role, status };
+            
+            closeModal('createAdminModal');
+            
+            // Show confirmation modal
+            const confirmModal = document.getElementById('confirmationModal');
+            confirmModal.classList.add('show');
+        }
+
+        function sendEmailConfirmation() {
+            closeModal('confirmationModal');
+            
+            if (window.pendingAdmin) {
+                // Add admin to table (in a real app, this would be an API call)
+                addAdminToTable(window.pendingAdmin);
+                showToast(`Admin "${window.pendingAdmin.name}" created successfully! Welcome email sent.`, 'success');
+                
+                // Clear form and pending data
+                document.getElementById('createAdminForm').reset();
+                window.pendingAdmin = null;
+            }
+        }
+
+        function addAdminToTable(adminData) {
+            const tbody = document.querySelector('#adminsContent tbody');
+            if (tbody) {
+                const row = document.createElement('tr');
+                const initials = adminData.name.split(' ').map(n => n[0]).join('');
+                const currentDate = new Date().toLocaleDateString('en-US', { 
+                    year: 'numeric', 
+                    month: 'short', 
+                    day: 'numeric' 
+                });
+                
+                row.innerHTML = `
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <div class="profile-avatar" style="width: 32px; height: 32px; font-size: 12px;">${initials}</div>
+                            ${adminData.name}
+                        </div>
+                    </td>
+                    <td>${adminData.email}</td>
+                    <td><span class="status-badge status-${adminData.status === 'active' ? 'active' : 'inactive'}">${adminData.status === 'active' ? 'Active' : 'Inactive'}</span></td>
+                    <td>${currentDate}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn btn-secondary btn-icon btn-sm" title="Edit">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-secondary btn-icon btn-sm" title="View Details">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="btn btn-danger btn-icon btn-sm" title="Delete">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                
+                tbody.insertBefore(row, tbody.firstChild);
+                
+                // Add fade-in animation to the new row
+                row.classList.add('fade-in');
+            }
+        }
+
+        // Enhanced search functionality
+        function setupEnhancedSearch() {
+            const searchInputs = document.querySelectorAll('input[id$="Search"]');
+            
+            searchInputs.forEach(input => {
+                input.addEventListener('input', function() {
+                    const searchTerm = this.value.toLowerCase();
+                    const tableCard = this.closest('.table-card');
+                    const table = tableCard ? tableCard.querySelector('table') : null;
+                    
+                    if (table) {
+                        const rows = table.querySelectorAll('tbody tr');
+                        let visibleCount = 0;
+                        
+                        rows.forEach(row => {
+                            const text = row.textContent.toLowerCase();
+                            const isVisible = text.includes(searchTerm);
+                            row.style.display = isVisible ? '' : 'none';
+                            if (isVisible) visibleCount++;
+                        });
+                        
+                        // Show no results message if needed
+                        let noResultsRow = table.querySelector('.no-results-row');
+                        if (visibleCount === 0 && searchTerm.trim() !== '') {
+                            if (!noResultsRow) {
+                                noResultsRow = document.createElement('tr');
+                                noResultsRow.className = 'no-results-row';
+                                noResultsRow.innerHTML = `
+                                    <td colspan="100%" style="text-align: center; padding: 40px; color: var(--text-secondary);">
+                                        <i class="fas fa-search" style="font-size: 24px; margin-bottom: 8px;"></i>
+                                        <div>No results found for "${searchTerm}"</div>
+                                    </td>
+                                `;
+                                table.querySelector('tbody').appendChild(noResultsRow);
+                            }
+                        } else if (noResultsRow) {
+                            noResultsRow.remove();
+                        }
+                    }
+                });
+            });
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            // Ctrl/Cmd + K to focus search
+            if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+                e.preventDefault();
+                const activeSearch = document.querySelector('.table-card:not(.hidden) input[id$="Search"]');
+                if (activeSearch) {
+                    activeSearch.focus();
+                    activeSearch.select();
+                }
+            }
+            
+            // Escape to close modals
+            if (e.key === 'Escape') {
+                const openModal = document.querySelector('.modal-overlay.show');
+                if (openModal) {
+                    openModal.classList.remove('show');
+                }
+                
+                const profileDropdown = document.getElementById('profileDropdown');
+                if (profileDropdown && profileDropdown.classList.contains('show')) {
+                    profileDropdown.classList.remove('show');
+                }
+            }
+        });
+
+        // Initialize enhanced features
+        document.addEventListener('DOMContentLoaded', function() {
+            setupSearch();
+            setupEnhancedSearch();
+            
+            // Add loading states to buttons
+            document.querySelectorAll('.btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    if (!this.classList.contains('loading')) {
+                        this.classList.add('loading');
+                        setTimeout(() => {
+                            this.classList.remove('loading');
+                        }, 1000);
+                    }
+                });
+            });
+        });
+
+        // Add loading state to buttons
+        const style = document.createElement('style');
+        style.textContent = `
+            .btn.loading {
+                position: relative;
+                pointer-events: none;
+                opacity: 0.8;
+            }
+            
+            .btn.loading::after {
+                content: '';
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                width: 16px;
+                height: 16px;
+                margin: -8px 0 0 -8px;
+                border: 2px solid transparent;
+                border-top-color: currentColor;
+                border-radius: 50%;
+                animation: spin 1s linear infinite;
+            }
+            
+            @keyframes spin {
+                to { transform: rotate(360deg); }
+            }
+            
+            .btn.loading * {
+                opacity: 0;
+            }
+            
+            /* Enhanced hover effects */
+            .kpi-card:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+                transition: all 0.3s ease;
+            }
+            
+            .table-card:hover {
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+                transition: all 0.3s ease;
+            }
+            
+            /* Custom scrollbar */
+            .sidebar::-webkit-scrollbar,
+            .content-area::-webkit-scrollbar {
+                width: 6px;
+            }
+            
+            .sidebar::-webkit-scrollbar-track,
+            .content-area::-webkit-scrollbar-track {
+                background: rgba(0, 0, 0, 0.1);
+            }
+            
+            .sidebar::-webkit-scrollbar-thumb,
+            .content-area::-webkit-scrollbar-thumb {
+                background: rgba(255, 255, 255, 0.3);
+                border-radius: 3px;
+            }
+            
+            .sidebar::-webkit-scrollbar-thumb:hover,
+            .content-area::-webkit-scrollbar-thumb:hover {
+                background: rgba(255, 255, 255, 0.5);
+            }
+            
+            /* Enhanced table row hover */
+            .data-table tbody tr {
+                transition: all 0.2s ease;
+            }
+            
+            .data-table tbody tr:hover {
+                background-color: var(--bg-color);
+                transform: translateX(2px);
+            }
+            
+            /* Pulse animation for active status */
+            @keyframes pulse {
+                0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+                70% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
+                100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+            }
+            
+            .status-active {
+                animation: pulse 2s infinite;
+            }
+            
+            /* Enhanced mobile responsiveness */
+            @media (max-width: 480px) {
+                .kpi-grid {
+                    grid-template-columns: 1fr;
+                    gap: 12px;
+                }
+                
+                .kpi-card {
+                    padding: 16px;
+                }
+                
+                .kpi-value {
+                    font-size: 24px;
+                }
+                
+                .table-card {
+                    padding: 16px;
+                    overflow-x: auto;
+                }
+                
+                .data-table {
+                    min-width: 600px;
+                }
+                
+                .modal {
+                    padding: 20px;
+                    margin: 8px;
+                }
+                
+                .btn {
+                    padding: 10px 16px;
+                    font-size: 13px;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>    
+</body>
+</html>
